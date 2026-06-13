@@ -45,21 +45,25 @@
   .stat{flex:1; text-align:center; font-size:12px; color:var(--muted);}
   .stat b{display:block; font-size:16px; color:var(--text); font-weight:700;}
 
-  .add-bar{display:flex; gap:8px; margin-bottom:16px;}
+  .add-bar{display:flex; gap:8px; margin-bottom:8px; flex-wrap:wrap;}
   .add-bar input[type=text]{
-    flex:1; padding:12px 14px; border-radius:12px; border:1px solid var(--border);
+    flex:1 1 100%; padding:12px 14px; border-radius:12px; border:1px solid var(--border);
     background:var(--card); color:var(--text); font-size:14px; outline:none;
   }
+  .time-row{display:flex; gap:8px; flex:1 1 100%; align-items:center;}
+  .time-row .time-group{flex:1; display:flex; flex-direction:column; gap:4px;}
+  .time-row .time-group label{font-size:11px; color:var(--muted); padding-left:2px;}
   .add-bar input[type=time]{
     padding:12px; border-radius:12px; border:1px solid var(--border);
-    background:var(--card); color:var(--text); font-size:14px; outline:none; width:108px;
+    background:var(--card); color:var(--text); font-size:14px; outline:none; width:100%;
   }
   .add-bar input:focus{border-color:var(--accent);}
   .add-bar button{
     background:var(--accent); color:#fff; border:none; border-radius:12px;
-    padding:0 18px; font-size:20px; font-weight:600; cursor:pointer;
+    padding:0 18px; font-size:20px; font-weight:600; cursor:pointer; align-self:stretch;
   }
   .add-bar button:active{transform:scale(0.96);}
+  .duration-hint{font-size:12px; color:var(--muted); flex:1 1 100%; margin-top:-2px; min-height:16px;}
 
   .filters{display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap;}
   .filters button{
@@ -91,6 +95,34 @@
     padding:4px 6px; flex-shrink:0;
   }
   .del-btn:active{color:var(--danger);}
+  .task-actions{display:flex; align-items:center; gap:2px; flex-shrink:0;}
+  .icon-btn{
+    background:none; border:none; color:var(--muted); font-size:16px; cursor:pointer;
+    padding:4px 6px; flex-shrink:0; border-radius:8px; line-height:1;
+  }
+  .icon-btn.pinned{color:var(--accent);}
+  .icon-btn:active{background:var(--accent-light);}
+  .task.pinned{border-color:var(--accent); border-width:1.5px;}
+
+  .edit-form{flex:1; display:flex; flex-direction:column; gap:8px;}
+  .edit-form input[type=text]{
+    padding:9px 11px; border-radius:10px; border:1px solid var(--border);
+    background:var(--bg); color:var(--text); font-size:14px; outline:none; width:100%;
+  }
+  .edit-form .edit-times{display:flex; gap:8px;}
+  .edit-form .edit-times .time-group{flex:1; display:flex; flex-direction:column; gap:3px;}
+  .edit-form .edit-times label{font-size:10px; color:var(--muted);}
+  .edit-form input[type=time]{
+    padding:9px; border-radius:10px; border:1px solid var(--border);
+    background:var(--bg); color:var(--text); font-size:13px; outline:none; width:100%;
+  }
+  .edit-form input:focus{border-color:var(--accent);}
+  .edit-actions{display:flex; gap:8px;}
+  .edit-actions button{
+    flex:1; padding:8px; border-radius:10px; border:none; font-size:13px; font-weight:600; cursor:pointer;
+  }
+  .edit-save{background:var(--accent); color:#fff;}
+  .edit-cancel{background:var(--bg); color:var(--muted); border:1px solid var(--border) !important;}
 
   .empty{text-align:center; color:var(--muted); padding:40px 10px; font-size:14px;}
   .empty .big{font-size:38px; margin-bottom:10px;}
@@ -109,6 +141,52 @@
   .install-banner button{
     background:var(--accent); color:#fff; border:none; border-radius:8px; padding:6px 12px; font-size:12px; cursor:pointer; flex-shrink:0;
   }
+
+  .tabs{display:flex; gap:6px; margin-bottom:16px; background:var(--card); border-radius:12px; padding:4px; border:1px solid var(--border);}
+  .tabs button{
+    flex:1; background:none; border:none; color:var(--muted); padding:9px; border-radius:9px;
+    font-size:13.5px; font-weight:600; cursor:pointer;
+  }
+  .tabs button.active{background:var(--accent); color:#fff;}
+
+  .section-title{font-size:14px; font-weight:700; color:var(--text); margin:18px 0 10px;}
+  .section-title:first-child{margin-top:0;}
+
+  .week-bars{display:flex; gap:6px; align-items:flex-end; height:110px; padding:10px 4px 0;}
+  .week-bar-col{flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; height:100%; justify-content:flex-end;}
+  .week-bar-track{width:100%; max-width:28px; flex:1; background:var(--accent-light); border-radius:6px; display:flex; align-items:flex-end; overflow:hidden;}
+  .week-bar-fill{width:100%; background:var(--accent); border-radius:6px; transition:height .35s ease;}
+  .week-bar-pct{font-size:10px; color:var(--muted); font-weight:600;}
+  .week-bar-day{font-size:11px; color:var(--muted);}
+  .week-bar-day.today{color:var(--accent); font-weight:700;}
+
+  .month-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:10px;}
+  .month-card{background:var(--card); border:1px solid var(--border); border-radius:14px; padding:14px; text-align:center;}
+  .month-card .num{font-size:22px; font-weight:700; color:var(--accent);}
+  .month-card .lbl{font-size:12px; color:var(--muted); margin-top:2px;}
+
+  .history-item{
+    background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px 14px;
+    margin-bottom:8px; cursor:pointer;
+  }
+  .history-top{display:flex; justify-content:space-between; align-items:center;}
+  .history-date{font-size:14px; font-weight:600;}
+  .history-pct{font-size:14px; font-weight:700; color:var(--accent);}
+  .history-sub{font-size:12px; color:var(--muted); margin-top:2px;}
+  .history-detail{display:none; margin-top:10px; border-top:1px solid var(--border); padding-top:10px;}
+  .history-item.open .history-detail{display:block;}
+  .history-task-row{display:flex; align-items:center; gap:8px; font-size:13px; padding:4px 0; color:var(--muted);}
+  .history-task-row.done{color:var(--text);}
+  .history-task-row .hcheck{width:16px; height:16px; min-width:16px; border-radius:50%; border:2px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:10px;}
+  .history-task-row.done .hcheck{background:var(--done); border-color:var(--done); color:#fff;}
+
+  .export-btn{
+    width:100%; background:var(--card); border:1px solid var(--border); color:var(--accent);
+    padding:12px; border-radius:12px; font-size:13px; font-weight:600; cursor:pointer; margin-top:16px;
+  }
+  .export-btn:active{background:var(--accent-light);}
+
+  .no-history{text-align:center; color:var(--muted); padding:30px 10px; font-size:14px;}
 </style>
 </head>
 <body>
@@ -125,6 +203,12 @@
     <button id="installBtn">Install</button>
   </div>
 
+  <div class="tabs">
+    <button class="active" data-tab="today">Today</button>
+    <button data-tab="reports">Reports</button>
+  </div>
+
+  <div id="today-view">
   <div class="progress-card">
     <div class="progress-top">
       <div>
@@ -143,8 +227,18 @@
 
   <div class="add-bar">
     <input type="text" id="taskInput" placeholder="Add a new task..." maxlength="80">
-    <input type="time" id="timeInput">
-    <button id="addBtn" aria-label="Add task">+</button>
+    <div class="time-row">
+      <div class="time-group">
+        <label for="timeInput">Start time</label>
+        <input type="time" id="timeInput">
+      </div>
+      <div class="time-group">
+        <label for="endTimeInput">End time</label>
+        <input type="time" id="endTimeInput">
+      </div>
+      <button id="addBtn" aria-label="Add task">+</button>
+    </div>
+    <div class="duration-hint" id="durationHint"></div>
   </div>
 
   <div class="filters">
@@ -159,17 +253,58 @@
     <button id="clearDoneBtn">Clear Completed</button>
     <button id="resetBtn">Reset Day</button>
   </div>
+  </div>
+
+  <div id="reports-view" style="display:none;">
+    <div class="section-title">This week</div>
+    <div class="progress-card">
+      <div class="week-bars" id="weekBars"></div>
+    </div>
+
+    <div class="section-title">This month</div>
+    <div class="month-grid" id="monthGrid"></div>
+
+    <div class="section-title">History</div>
+    <div id="historyList"></div>
+
+    <button class="export-btn" id="exportBtn">⬇ Export full history (CSV)</button>
+  </div>
 </div>
 
 <script>
 const STORAGE_KEY = 'dailyTrackerTasks';
 const DATE_KEY = 'dailyTrackerDate';
+const HISTORY_KEY = 'dailyTrackerHistory';
 let tasks = [];
 let filter = 'all';
+let activeTab = 'today';
+let editingId = null;
 
 function todayStr(){
   const d = new Date();
   return d.toISOString().slice(0,10);
+}
+
+function loadHistory(){
+  const raw = localStorage.getItem(HISTORY_KEY);
+  return raw ? JSON.parse(raw) : {};
+}
+
+function saveHistory(history){
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+}
+
+function snapshotDay(dateStr, taskList){
+  if(!taskList.length) return;
+  const history = loadHistory();
+  const total = taskList.length;
+  const done = taskList.filter(t => t.done).length;
+  history[dateStr] = {
+    total, done,
+    pct: total === 0 ? 0 : Math.round((done/total)*100),
+    tasks: taskList.map(t => ({name:t.name, done:t.done, time:t.time||'', endTime:t.endTime||''}))
+  };
+  saveHistory(history);
 }
 
 function load(){
@@ -177,10 +312,13 @@ function load(){
   const today = todayStr();
   const raw = localStorage.getItem(STORAGE_KEY);
   tasks = raw ? JSON.parse(raw) : [];
-  if(savedDate !== today){
+  if(savedDate && savedDate !== today){
+    snapshotDay(savedDate, tasks);
     tasks = tasks.map(t => ({...t, done:false}));
     localStorage.setItem(DATE_KEY, today);
     save();
+  } else if(!savedDate){
+    localStorage.setItem(DATE_KEY, today);
   }
 }
 
@@ -207,6 +345,22 @@ function isLate(t, done){
   return now > target;
 }
 
+function toMinutes(t){
+  const [h,m] = t.split(':');
+  return parseInt(h,10)*60 + parseInt(m,10);
+}
+
+function fmtDuration(start, end){
+  if(!start || !end) return '';
+  let diff = toMinutes(end) - toMinutes(start);
+  if(diff <= 0) diff += 24*60;
+  const h = Math.floor(diff/60);
+  const m = diff % 60;
+  if(h && m) return `${h}h ${m}m`;
+  if(h) return `${h}h`;
+  return `${m}m`;
+}
+
 function render(){
   const today = document.getElementById('todayDate');
   today.textContent = new Date().toLocaleDateString(undefined, {weekday:'long', year:'numeric', month:'long', day:'numeric'});
@@ -216,6 +370,9 @@ function render(){
   if(filter === 'done') filtered = tasks.filter(t => t.done);
 
   filtered = [...filtered].sort((a,b) => {
+    const ap = a.pinned ? 0 : 1;
+    const bp = b.pinned ? 0 : 1;
+    if(ap !== bp) return ap - bp;
     if(!a.time && !b.time) return 0;
     if(!a.time) return 1;
     if(!b.time) return -1;
@@ -232,15 +389,44 @@ function render(){
   } else {
     filtered.forEach(t => {
       const div = document.createElement('div');
-      div.className = 'task' + (t.done ? ' done' : '');
-      const late = isLate(t.time, t.done);
+      div.className = 'task' + (t.done ? ' done' : '') + (t.pinned ? ' pinned' : '');
+
+      if(editingId === t.id){
+        div.innerHTML = `
+          <div class="check ${t.done ? 'checked':''}" data-id="${t.id}">${t.done ? '✓' : ''}</div>
+          <div class="edit-form">
+            <input type="text" class="edit-name" value="${escapeAttr(t.name)}" maxlength="80">
+            <div class="edit-times">
+              <div class="time-group"><label>Start</label><input type="time" class="edit-start" value="${t.time||''}"></div>
+              <div class="time-group"><label>End</label><input type="time" class="edit-end" value="${t.endTime||''}"></div>
+            </div>
+            <div class="edit-actions">
+              <button class="edit-save" data-id="${t.id}">Save</button>
+              <button class="edit-cancel" data-id="${t.id}">Cancel</button>
+            </div>
+          </div>
+        `;
+        list.appendChild(div);
+        return;
+      }
+
+      const late = isLate(t.endTime || t.time, t.done);
+      let timeLabel = '';
+      if(t.time && t.endTime) timeLabel = `${fmtTime(t.time)} – ${fmtTime(t.endTime)}`;
+      else if(t.time) timeLabel = fmtTime(t.time);
+      else if(t.endTime) timeLabel = `until ${fmtTime(t.endTime)}`;
+      const dur = fmtDuration(t.time, t.endTime);
       div.innerHTML = `
         <div class="check ${t.done ? 'checked':''}" data-id="${t.id}">${t.done ? '✓' : ''}</div>
         <div class="task-body">
-          <div class="task-name">${escapeHtml(t.name)}</div>
-          ${t.time ? `<div class="task-meta"><span class="task-time ${late ? 'late-tag':''}">⏰ ${fmtTime(t.time)}${late ? ' · overdue' : ''}</span></div>` : ''}
+          <div class="task-name">${t.pinned ? '📌 ' : ''}${escapeHtml(t.name)}</div>
+          ${timeLabel ? `<div class="task-meta"><span class="task-time ${late ? 'late-tag':''}">⏰ ${timeLabel}${dur ? ' · '+dur : ''}${late ? ' · overdue' : ''}</span></div>` : ''}
         </div>
-        <button class="del-btn" data-id="${t.id}" aria-label="Delete">✕</button>
+        <div class="task-actions">
+          <button class="icon-btn edit-btn" data-id="${t.id}" aria-label="Edit">✏️</button>
+          <button class="icon-btn pin-btn ${t.pinned ? 'pinned':''}" data-id="${t.id}" aria-label="Pin">📌</button>
+          ${t.pinned ? '' : `<button class="del-btn" data-id="${t.id}" aria-label="Delete">✕</button>`}
+        </div>
       `;
       list.appendChild(div);
     });
@@ -264,23 +450,41 @@ function escapeHtml(str){
   return div.innerHTML;
 }
 
+function escapeAttr(str){
+  return escapeHtml(str).replace(/"/g, '&quot;');
+}
+
 function addTask(){
   const input = document.getElementById('taskInput');
   const timeInput = document.getElementById('timeInput');
+  const endTimeInput = document.getElementById('endTimeInput');
   const name = input.value.trim();
   if(!name) { input.focus(); return; }
   tasks.push({
     id: Date.now().toString(36) + Math.random().toString(36).slice(2,6),
     name: name,
     time: timeInput.value || '',
+    endTime: endTimeInput.value || '',
     done: false
   });
   input.value = '';
   timeInput.value = '';
+  endTimeInput.value = '';
+  document.getElementById('durationHint').textContent = '';
   save();
   render();
   input.focus();
 }
+
+function updateDurationHint(){
+  const start = document.getElementById('timeInput').value;
+  const end = document.getElementById('endTimeInput').value;
+  const hint = document.getElementById('durationHint');
+  const dur = fmtDuration(start, end);
+  hint.textContent = dur ? `Duration: ${dur}` : '';
+}
+document.getElementById('timeInput').addEventListener('change', updateDurationHint);
+document.getElementById('endTimeInput').addEventListener('change', updateDurationHint);
 
 document.getElementById('addBtn').addEventListener('click', addTask);
 document.getElementById('taskInput').addEventListener('keydown', e => {
@@ -290,6 +494,11 @@ document.getElementById('taskInput').addEventListener('keydown', e => {
 document.getElementById('taskList').addEventListener('click', e => {
   const check = e.target.closest('.check');
   const del = e.target.closest('.del-btn');
+  const pin = e.target.closest('.pin-btn');
+  const editBtn = e.target.closest('.edit-btn');
+  const saveBtn = e.target.closest('.edit-save');
+  const cancelBtn = e.target.closest('.edit-cancel');
+
   if(check){
     const id = check.dataset.id;
     const t = tasks.find(x => x.id === id);
@@ -300,6 +509,177 @@ document.getElementById('taskList').addEventListener('click', e => {
     tasks = tasks.filter(x => x.id !== id);
     save(); render();
   }
+  if(pin){
+    const id = pin.dataset.id;
+    const t = tasks.find(x => x.id === id);
+    if(t){ t.pinned = !t.pinned; save(); render(); }
+  }
+  if(editBtn){
+    editingId = editBtn.dataset.id;
+    render();
+    const nameInput = document.querySelector('.edit-name');
+    if(nameInput) nameInput.focus();
+  }
+  if(cancelBtn){
+    editingId = null;
+    render();
+  }
+  if(saveBtn){
+    const id = saveBtn.dataset.id;
+    const t = tasks.find(x => x.id === id);
+    const row = saveBtn.closest('.task');
+    const name = row.querySelector('.edit-name').value.trim();
+    const start = row.querySelector('.edit-start').value;
+    const end = row.querySelector('.edit-end').value;
+    if(t && name){
+      t.name = name;
+      t.time = start || '';
+      t.endTime = end || '';
+      editingId = null;
+      save();
+      render();
+    }
+  }
+});
+
+document.querySelectorAll('.tabs button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeTab = btn.dataset.tab;
+    document.getElementById('today-view').style.display = activeTab === 'today' ? '' : 'none';
+    document.getElementById('reports-view').style.display = activeTab === 'reports' ? '' : 'none';
+    if(activeTab === 'reports') renderReports();
+  });
+});
+
+function getDayStats(dateStr){
+  if(dateStr === todayStr()){
+    const total = tasks.length;
+    const done = tasks.filter(t => t.done).length;
+    return {total, done, pct: total === 0 ? 0 : Math.round((done/total)*100), tasks: tasks};
+  }
+  const history = loadHistory();
+  return history[dateStr] || null;
+}
+
+function renderReports(){
+  const history = loadHistory();
+  const today = new Date();
+
+  // Week bars (last 7 days, ending today)
+  const weekBars = document.getElementById('weekBars');
+  weekBars.innerHTML = '';
+  for(let i = 6; i >= 0; i--){
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    const dateStr = d.toISOString().slice(0,10);
+    const stats = getDayStats(dateStr);
+    const pct = stats ? stats.pct : 0;
+    const col = document.createElement('div');
+    col.className = 'week-bar-col';
+    const isToday = i === 0;
+    col.innerHTML = `
+      <div class="week-bar-pct">${stats ? pct + '%' : ''}</div>
+      <div class="week-bar-track"><div class="week-bar-fill" style="height:${pct}%"></div></div>
+      <div class="week-bar-day ${isToday ? 'today':''}">${d.toLocaleDateString(undefined,{weekday:'short'})}</div>
+    `;
+    weekBars.appendChild(col);
+  }
+
+  // Month summary (current calendar month)
+  const monthPrefix = todayStr().slice(0,7);
+  let monthEntries = Object.entries(history).filter(([date]) => date.startsWith(monthPrefix));
+  const todayEntry = getDayStats(todayStr());
+  if(todayEntry) monthEntries.push([todayStr(), todayEntry]);
+  // dedupe (today might also be in history if snapshot happened, but unlikely)
+  const seen = new Set();
+  monthEntries = monthEntries.filter(([date]) => {
+    if(seen.has(date)) return false;
+    seen.add(date); return true;
+  });
+
+  const monthDaysTracked = monthEntries.length;
+  const monthTotalTasks = monthEntries.reduce((s,[,v]) => s + v.total, 0);
+  const monthDoneTasks = monthEntries.reduce((s,[,v]) => s + v.done, 0);
+  const avgPct = monthDaysTracked === 0 ? 0 : Math.round(monthEntries.reduce((s,[,v]) => s + v.pct, 0) / monthDaysTracked);
+
+  document.getElementById('monthGrid').innerHTML = `
+    <div class="month-card"><div class="num">${avgPct}%</div><div class="lbl">Avg completion</div></div>
+    <div class="month-card"><div class="num">${monthDaysTracked}</div><div class="lbl">Days tracked</div></div>
+    <div class="month-card"><div class="num">${monthDoneTasks}</div><div class="lbl">Tasks completed</div></div>
+    <div class="month-card"><div class="num">${monthTotalTasks}</div><div class="lbl">Tasks planned</div></div>
+  `;
+
+  // History list (all days, newest first, excluding today if empty)
+  const historyList = document.getElementById('historyList');
+  let allDates = Object.keys(history);
+  if(tasks.length > 0) allDates.push(todayStr());
+  allDates = [...new Set(allDates)].sort().reverse();
+
+  if(allDates.length === 0){
+    historyList.innerHTML = `<div class="no-history">No history yet. Complete some tasks today — your daily summaries will appear here from tomorrow onward.</div>`;
+  } else {
+    historyList.innerHTML = '';
+    allDates.forEach(dateStr => {
+      const stats = getDayStats(dateStr);
+      if(!stats) return;
+      const d = new Date(dateStr + 'T00:00:00');
+      const label = d.toLocaleDateString(undefined, {weekday:'short', year:'numeric', month:'short', day:'numeric'});
+      const item = document.createElement('div');
+      item.className = 'history-item';
+      const taskRows = stats.tasks.map(t => {
+        let timeLabel = '';
+        if(t.time && t.endTime) timeLabel = `${fmtTime(t.time)} – ${fmtTime(t.endTime)}`;
+        else if(t.time) timeLabel = fmtTime(t.time);
+        return `<div class="history-task-row ${t.done ? 'done':''}">
+          <div class="hcheck">${t.done ? '✓':''}</div>
+          <div style="flex:1">${escapeHtml(t.name)}</div>
+          <div style="font-size:11px;">${timeLabel}</div>
+        </div>`;
+      }).join('');
+      item.innerHTML = `
+        <div class="history-top">
+          <div class="history-date">${label}${dateStr === todayStr() ? ' (today)' : ''}</div>
+          <div class="history-pct">${stats.pct}%</div>
+        </div>
+        <div class="history-sub">${stats.done} / ${stats.total} tasks completed</div>
+        <div class="history-detail">${taskRows}</div>
+      `;
+      item.addEventListener('click', () => item.classList.toggle('open'));
+      historyList.appendChild(item);
+    });
+  }
+}
+
+document.getElementById('exportBtn').addEventListener('click', () => {
+  const history = loadHistory();
+  let allDates = Object.keys(history);
+  if(tasks.length > 0) allDates.push(todayStr());
+  allDates = [...new Set(allDates)].sort();
+
+  let csv = 'Date,Task,Start Time,End Time,Completed,Day Completion %\n';
+  allDates.forEach(dateStr => {
+    const stats = getDayStats(dateStr);
+    if(!stats || !stats.tasks.length){
+      csv += `${dateStr},,,,, ${stats ? stats.pct : 0}\n`;
+      return;
+    }
+    stats.tasks.forEach(t => {
+      const name = '"' + t.name.replace(/"/g,'""') + '"';
+      csv += `${dateStr},${name},${t.time||''},${t.endTime||''},${t.done ? 'Yes':'No'},${stats.pct}\n`;
+    });
+  });
+
+  const blob = new Blob([csv], {type:'text/csv'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `daily-tracker-history-${todayStr()}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
 });
 
 document.querySelectorAll('.filters button').forEach(btn => {
@@ -312,8 +692,8 @@ document.querySelectorAll('.filters button').forEach(btn => {
 });
 
 document.getElementById('clearDoneBtn').addEventListener('click', () => {
-  if(confirm('Remove all completed tasks?')){
-    tasks = tasks.filter(t => !t.done);
+  if(confirm('Remove all completed tasks? (Pinned tasks will be kept)')){
+    tasks = tasks.filter(t => !t.done || t.pinned);
     save(); render();
   }
 });
