@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Daily Tracker Dashboard</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="theme-color" content="#4F46E5">
+<style>
+  :root{
+    --bg:#f4f5fb; --card:#ffffff; --text:#1f2233; --muted:#777b8c;
+    --accent:#4F46E5; --accent-light:#eef0ff; --done:#16a34a; --done-light:#e7f8ee;
+    --border:#e6e7f0; --danger:#e0455a; --shadow:0 4px 16px rgba(40,40,80,0.06);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#14151f; --card:#1d1f2c; --text:#eef0f7; --muted:#9296ab;
+      --accent:#7c79f0; --accent-light:#262a47; --done:#34d399; --done-light:#16332a;
+      --border:#2c2f42; --danger:#f17585; --shadow:0 4px 16px rgba(0,0,0,0.3);
+    }
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background:var(--bg); color:var(--text);
+    min-height:100vh; padding-bottom:40px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wrap{max-width:600px; margin:0 auto; padding:20px 16px;}
+  header{display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;}
+  header h1{font-size:22px; font-weight:700;}
+  header .date{font-size:13px; color:var(--muted);}
+  .progress-card{
+    background:var(--card); border-radius:16px; padding:18px; box-shadow:var(--shadow);
+    margin-bottom:18px; border:1px solid var(--border);
+  }
+  .progress-top{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px;}
+  .progress-top .pct{font-size:28px; font-weight:700; color:var(--accent);}
+  .progress-top .label{font-size:13px; color:var(--muted);}
+  .bar-bg{width:100%; height:10px; background:var(--accent-light); border-radius:8px; overflow:hidden;}
+  .bar-fill{height:100%; background:var(--accent); border-radius:8px; transition:width .35s ease; width:0%;}
+  .stats{display:flex; gap:10px; margin-top:12px;}
+  .stat{flex:1; text-align:center; font-size:12px; color:var(--muted);}
+  .stat b{display:block; font-size:16px; color:var(--text); font-weight:700;}
+
+  .add-bar{display:flex; gap:8px; margin-bottom:16px;}
+  .add-bar input[type=text]{
+    flex:1; padding:12px 14px; border-radius:12px; border:1px solid var(--border);
+    background:var(--card); color:var(--text); font-size:14px; outline:none;
+  }
+  .add-bar input[type=time]{
+    padding:12px; border-radius:12px; border:1px solid var(--border);
+    background:var(--card); color:var(--text); font-size:14px; outline:none; width:108px;
+  }
+  .add-bar input:focus{border-color:var(--accent);}
+  .add-bar button{
+    background:var(--accent); color:#fff; border:none; border-radius:12px;
+    padding:0 18px; font-size:20px; font-weight:600; cursor:pointer;
+  }
+  .add-bar button:active{transform:scale(0.96);}
+
+  .filters{display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap;}
+  .filters button{
+    background:var(--card); border:1px solid var(--border); color:var(--muted);
+    padding:6px 14px; border-radius:20px; font-size:12.5px; cursor:pointer;
+  }
+  .filters button.active{background:var(--accent); color:#fff; border-color:var(--accent);}
+
+  .task{
+    background:var(--card); border-radius:14px; padding:14px; margin-bottom:10px;
+    display:flex; align-items:center; gap:12px; border:1px solid var(--border);
+    box-shadow:var(--shadow); transition:opacity .2s;
+  }
+  .task.done{opacity:0.6;}
+  .check{
+    width:24px; height:24px; min-width:24px; border-radius:50%; border:2px solid var(--accent);
+    display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:14px;
+    color:transparent; transition:all .15s; flex-shrink:0;
+  }
+  .check.checked{background:var(--done); border-color:var(--done); color:#fff;}
+  .task-body{flex:1; min-width:0;}
+  .task-name{font-size:15px; font-weight:600; word-break:break-word;}
+  .task.done .task-name{text-decoration:line-through; color:var(--muted);}
+  .task-meta{font-size:12px; color:var(--muted); margin-top:3px; display:flex; gap:10px; align-items:center;}
+  .task-time{display:flex; align-items:center; gap:4px;}
+  .late-tag{color:var(--danger); font-weight:600;}
+  .del-btn{
+    background:none; border:none; color:var(--muted); font-size:18px; cursor:pointer;
+    padding:4px 6px; flex-shrink:0;
+  }
+  .del-btn:active{color:var(--danger);}
+
+  .empty{text-align:center; color:var(--muted); padding:40px 10px; font-size:14px;}
+  .empty .big{font-size:38px; margin-bottom:10px;}
+
+  .footer-actions{display:flex; gap:8px; margin-top:18px;}
+  .footer-actions button{
+    flex:1; background:var(--card); border:1px solid var(--border); color:var(--muted);
+    padding:10px; border-radius:12px; font-size:13px; cursor:pointer;
+  }
+  .footer-actions button:active{background:var(--accent-light); color:var(--accent);}
+
+  .install-banner{
+    background:var(--accent-light); color:var(--accent); border-radius:12px; padding:10px 14px;
+    font-size:13px; margin-bottom:16px; display:none; align-items:center; justify-content:space-between; gap:10px;
+  }
+  .install-banner button{
+    background:var(--accent); color:#fff; border:none; border-radius:8px; padding:6px 12px; font-size:12px; cursor:pointer; flex-shrink:0;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>📋 Daily Tracker</h1>
+      <div class="date" id="todayDate"></div>
+    </div>
+  </header>
+
+  <div class="install-banner" id="installBanner">
+    <span>Install this app on your device for quick access</span>
+    <button id="installBtn">Install</button>
+  </div>
+
+  <div class="progress-card">
+    <div class="progress-top">
+      <div>
+        <span class="pct" id="pctText">0%</span>
+        <span class="label"> completed</span>
+      </div>
+      <div class="label" id="countText">0 / 0 tasks</div>
+    </div>
+    <div class="bar-bg"><div class="bar-fill" id="barFill"></div></div>
+    <div class="stats">
+      <div class="stat"><b id="statTotal">0</b>Total</div>
+      <div class="stat"><b id="statDone">0</b>Done</div>
+      <div class="stat"><b id="statPending">0</b>Pending</div>
+    </div>
+  </div>
+
+  <div class="add-bar">
+    <input type="text" id="taskInput" placeholder="Add a new task..." maxlength="80">
+    <input type="time" id="timeInput">
+    <button id="addBtn" aria-label="Add task">+</button>
+  </div>
+
+  <div class="filters">
+    <button class="active" data-f="all">All</button>
+    <button data-f="pending">Pending</button>
+    <button data-f="done">Completed</button>
+  </div>
+
+  <div id="taskList"></div>
+
+  <div class="footer-actions">
+    <button id="clearDoneBtn">Clear Completed</button>
+    <button id="resetBtn">Reset Day</button>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'dailyTrackerTasks';
+const DATE_KEY = 'dailyTrackerDate';
+let tasks = [];
+let filter = 'all';
+
+function todayStr(){
+  const d = new Date();
+  return d.toISOString().slice(0,10);
+}
+
+function load(){
+  const savedDate = localStorage.getItem(DATE_KEY);
+  const today = todayStr();
+  const raw = localStorage.getItem(STORAGE_KEY);
+  tasks = raw ? JSON.parse(raw) : [];
+  if(savedDate !== today){
+    tasks = tasks.map(t => ({...t, done:false}));
+    localStorage.setItem(DATE_KEY, today);
+    save();
+  }
+}
+
+function save(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+  localStorage.setItem(DATE_KEY, todayStr());
+}
+
+function fmtTime(t){
+  if(!t) return '';
+  const [h,m] = t.split(':');
+  const hour = parseInt(h,10);
+  const ampm = hour >= 12 ? 'PM' : 'AM';
+  const h12 = hour % 12 === 0 ? 12 : hour % 12;
+  return `${h12}:${m} ${ampm}`;
+}
+
+function isLate(t, done){
+  if(!t || done) return false;
+  const now = new Date();
+  const [h,m] = t.split(':');
+  const target = new Date();
+  target.setHours(parseInt(h,10), parseInt(m,10), 0, 0);
+  return now > target;
+}
+
+function render(){
+  const today = document.getElementById('todayDate');
+  today.textContent = new Date().toLocaleDateString(undefined, {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+
+  let filtered = tasks;
+  if(filter === 'pending') filtered = tasks.filter(t => !t.done);
+  if(filter === 'done') filtered = tasks.filter(t => t.done);
+
+  filtered = [...filtered].sort((a,b) => {
+    if(!a.time && !b.time) return 0;
+    if(!a.time) return 1;
+    if(!b.time) return -1;
+    return a.time.localeCompare(b.time);
+  });
+
+  const list = document.getElementById('taskList');
+  list.innerHTML = '';
+
+  if(filtered.length === 0){
+    list.innerHTML = `<div class="empty"><div class="big">🗒️</div>${
+      tasks.length === 0 ? 'No tasks yet. Add your first task above!' : 'Nothing here.'
+    }</div>`;
+  } else {
+    filtered.forEach(t => {
+      const div = document.createElement('div');
+      div.className = 'task' + (t.done ? ' done' : '');
+      const late = isLate(t.time, t.done);
+      div.innerHTML = `
+        <div class="check ${t.done ? 'checked':''}" data-id="${t.id}">${t.done ? '✓' : ''}</div>
+        <div class="task-body">
+          <div class="task-name">${escapeHtml(t.name)}</div>
+          ${t.time ? `<div class="task-meta"><span class="task-time ${late ? 'late-tag':''}">⏰ ${fmtTime(t.time)}${late ? ' · overdue' : ''}</span></div>` : ''}
+        </div>
+        <button class="del-btn" data-id="${t.id}" aria-label="Delete">✕</button>
+      `;
+      list.appendChild(div);
+    });
+  }
+
+  const total = tasks.length;
+  const done = tasks.filter(t => t.done).length;
+  const pct = total === 0 ? 0 : Math.round((done/total)*100);
+
+  document.getElementById('pctText').textContent = pct + '%';
+  document.getElementById('countText').textContent = `${done} / ${total} tasks`;
+  document.getElementById('barFill').style.width = pct + '%';
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statDone').textContent = done;
+  document.getElementById('statPending').textContent = total - done;
+}
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function addTask(){
+  const input = document.getElementById('taskInput');
+  const timeInput = document.getElementById('timeInput');
+  const name = input.value.trim();
+  if(!name) { input.focus(); return; }
+  tasks.push({
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2,6),
+    name: name,
+    time: timeInput.value || '',
+    done: false
+  });
+  input.value = '';
+  timeInput.value = '';
+  save();
+  render();
+  input.focus();
+}
+
+document.getElementById('addBtn').addEventListener('click', addTask);
+document.getElementById('taskInput').addEventListener('keydown', e => {
+  if(e.key === 'Enter') addTask();
+});
+
+document.getElementById('taskList').addEventListener('click', e => {
+  const check = e.target.closest('.check');
+  const del = e.target.closest('.del-btn');
+  if(check){
+    const id = check.dataset.id;
+    const t = tasks.find(x => x.id === id);
+    if(t){ t.done = !t.done; save(); render(); }
+  }
+  if(del){
+    const id = del.dataset.id;
+    tasks = tasks.filter(x => x.id !== id);
+    save(); render();
+  }
+});
+
+document.querySelectorAll('.filters button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filters button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    filter = btn.dataset.f;
+    render();
+  });
+});
+
+document.getElementById('clearDoneBtn').addEventListener('click', () => {
+  if(confirm('Remove all completed tasks?')){
+    tasks = tasks.filter(t => !t.done);
+    save(); render();
+  }
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if(confirm('Mark all tasks as incomplete for a fresh start? (Tasks themselves stay)')){
+    tasks = tasks.map(t => ({...t, done:false}));
+    save(); render();
+  }
+});
+
+// Auto-refresh overdue highlighting every minute
+setInterval(render, 60000);
+
+// PWA install prompt handling
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('installBanner').style.display = 'flex';
+});
+document.getElementById('installBtn').addEventListener('click', async () => {
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    document.getElementById('installBanner').style.display = 'none';
+  }
+});
+window.addEventListener('appinstalled', () => {
+  document.getElementById('installBanner').style.display = 'none';
+});
+
+load();
+render();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
