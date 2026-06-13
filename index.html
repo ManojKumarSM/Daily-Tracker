@@ -21,6 +21,16 @@
       --border:#2c2f42; --danger:#f17585; --shadow:0 4px 16px rgba(0,0,0,0.3);
     }
   }
+  :root[data-theme="dark"]{
+    --bg:#14151f; --card:#1d1f2c; --text:#eef0f7; --muted:#9296ab;
+    --accent:#7c79f0; --accent-light:#262a47; --done:#34d399; --done-light:#16332a;
+    --border:#2c2f42; --danger:#f17585; --shadow:0 4px 16px rgba(0,0,0,0.3);
+  }
+  :root[data-theme="light"]{
+    --bg:#f4f5fb; --card:#ffffff; --text:#1f2233; --muted:#777b8c;
+    --accent:#4F46E5; --accent-light:#eef0ff; --done:#16a34a; --done-light:#e7f8ee;
+    --border:#e6e7f0; --danger:#e0455a; --shadow:0 4px 16px rgba(40,40,80,0.06);
+  }
   *{box-sizing:border-box; margin:0; padding:0;}
   body{
     font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -32,6 +42,54 @@
   header{display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;}
   header h1{font-size:22px; font-weight:700;}
   header .date{font-size:13px; color:var(--muted);}
+  .header-actions{display:flex; gap:6px;}
+  .header-btn{
+    width:38px; height:38px; border-radius:10px; border:1px solid var(--border);
+    background:var(--card); color:var(--text); font-size:17px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .header-btn.active{background:var(--accent); color:#fff; border-color:var(--accent);}
+
+  .category-select{
+    flex:1 1 100%; padding:10px 12px; border-radius:12px; border:1px solid var(--border);
+    background:var(--card); color:var(--text); font-size:13px; outline:none;
+  }
+  .cat-dot{display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; vertical-align:middle;}
+  .cat-work{background:#3b82f6;} .cat-health{background:#16a34a;}
+  .cat-personal{background:#f59e0b;} .cat-other{background:#9ca3af;} .cat-none{display:none;}
+
+  .task-note{font-size:12px; color:var(--muted); margin-top:3px; font-style:italic;}
+  .streak-badge{font-size:11px; color:#f59e0b; font-weight:700; margin-left:6px;}
+
+  .order-btns{display:flex; flex-direction:column; gap:0;}
+  .order-btns button{
+    background:none; border:none; color:var(--muted); font-size:11px; cursor:pointer; padding:1px 4px; line-height:1;
+  }
+  .order-btns button:active{color:var(--accent);}
+
+  .edit-form textarea{
+    padding:9px 11px; border-radius:10px; border:1px solid var(--border);
+    background:var(--bg); color:var(--text); font-size:13px; outline:none; width:100%; resize:vertical; min-height:50px; font-family:inherit;
+  }
+  .edit-form select{
+    padding:9px 11px; border-radius:10px; border:1px solid var(--border);
+    background:var(--bg); color:var(--text); font-size:13px; outline:none; width:100%;
+  }
+
+  .backup-row{display:flex; gap:8px; margin-top:8px;}
+  .backup-row button, .backup-row label{
+    flex:1; background:var(--card); border:1px solid var(--border); color:var(--accent);
+    padding:12px; border-radius:12px; font-size:13px; font-weight:600; cursor:pointer; text-align:center;
+  }
+  .backup-row input[type=file]{display:none;}
+
+  .notif-banner{
+    background:var(--accent-light); color:var(--accent); border-radius:12px; padding:10px 14px;
+    font-size:13px; margin-bottom:16px; display:flex; align-items:center; justify-content:space-between; gap:10px;
+  }
+  .notif-banner button{
+    background:var(--accent); color:#fff; border:none; border-radius:8px; padding:6px 12px; font-size:12px; cursor:pointer; flex-shrink:0;
+  }
   .progress-card{
     background:var(--card); border-radius:16px; padding:18px; box-shadow:var(--shadow);
     margin-bottom:18px; border:1px solid var(--border);
@@ -196,7 +254,16 @@
       <h1>📋 Daily Tracker</h1>
       <div class="date" id="todayDate"></div>
     </div>
+    <div class="header-actions">
+      <button class="header-btn" id="notifBtn" aria-label="Notifications" title="Reminders">🔔</button>
+      <button class="header-btn" id="themeBtn" aria-label="Theme" title="Theme">🌓</button>
+    </div>
   </header>
+
+  <div class="notif-banner" id="notifBanner" style="display:none;">
+    <span>Enable reminders to get notified at task start times</span>
+    <button id="enableNotifBtn">Enable</button>
+  </div>
 
   <div class="install-banner" id="installBanner">
     <span>Install this app on your device for quick access</span>
@@ -227,6 +294,13 @@
 
   <div class="add-bar">
     <input type="text" id="taskInput" placeholder="Add a new task..." maxlength="80">
+    <select class="category-select" id="categorySelect">
+      <option value="">No category</option>
+      <option value="work">🔵 Work</option>
+      <option value="health">🟢 Health</option>
+      <option value="personal">🟠 Personal</option>
+      <option value="other">⚪ Other</option>
+    </select>
     <div class="time-row">
       <div class="time-group">
         <label for="timeInput">Start time</label>
@@ -268,6 +342,13 @@
     <div id="historyList"></div>
 
     <button class="export-btn" id="exportBtn">⬇ Export full history (CSV)</button>
+
+    <div class="section-title">Backup &amp; Restore</div>
+    <div class="backup-row">
+      <button id="backupBtn">⬇ Download backup (JSON)</button>
+      <label for="restoreInput">⬆ Restore from backup</label>
+      <input type="file" id="restoreInput" accept="application/json">
+    </div>
   </div>
 </div>
 
@@ -275,10 +356,91 @@
 const STORAGE_KEY = 'dailyTrackerTasks';
 const DATE_KEY = 'dailyTrackerDate';
 const HISTORY_KEY = 'dailyTrackerHistory';
+const THEME_KEY = 'dailyTrackerTheme';
+const NOTIFIED_KEY = 'dailyTrackerNotified';
 let tasks = [];
 let filter = 'all';
 let activeTab = 'today';
 let editingId = null;
+
+const CATEGORY_LABELS = {work:'🔵 Work', health:'🟢 Health', personal:'🟠 Personal', other:'⚪ Other'};
+const CATEGORY_DOT = {work:'cat-work', health:'cat-health', personal:'cat-personal', other:'cat-other'};
+
+// ---------- Theme ----------
+function applyTheme(){
+  const saved = localStorage.getItem(THEME_KEY) || 'auto';
+  const root = document.documentElement;
+  if(saved === 'auto') root.removeAttribute('data-theme');
+  else root.setAttribute('data-theme', saved);
+  document.getElementById('themeBtn').textContent = saved === 'dark' ? '🌙' : (saved === 'light' ? '☀️' : '🌓');
+}
+
+document.getElementById('themeBtn').addEventListener('click', () => {
+  const current = localStorage.getItem(THEME_KEY) || 'auto';
+  const next = current === 'auto' ? 'light' : (current === 'light' ? 'dark' : 'auto');
+  localStorage.setItem(THEME_KEY, next);
+  applyTheme();
+});
+
+// ---------- Notifications ----------
+function updateNotifBtn(){
+  const btn = document.getElementById('notifBtn');
+  const banner = document.getElementById('notifBanner');
+  if(!('Notification' in window)){
+    btn.style.display = 'none';
+    banner.style.display = 'none';
+    return;
+  }
+  if(Notification.permission === 'granted'){
+    btn.classList.add('active');
+    banner.style.display = 'none';
+  } else {
+    btn.classList.remove('active');
+    banner.style.display = Notification.permission === 'denied' ? 'none' : 'flex';
+  }
+}
+
+function requestNotifPermission(){
+  if(!('Notification' in window)) return;
+  Notification.requestPermission().then(() => updateNotifBtn());
+}
+
+document.getElementById('notifBtn').addEventListener('click', requestNotifPermission);
+document.getElementById('enableNotifBtn').addEventListener('click', requestNotifPermission);
+
+function getNotifiedSet(){
+  const raw = localStorage.getItem(NOTIFIED_KEY);
+  const data = raw ? JSON.parse(raw) : {date:'', ids:[]};
+  if(data.date !== todayStr()) return {date: todayStr(), ids: []};
+  return data;
+}
+
+function markNotified(id){
+  const data = getNotifiedSet();
+  data.ids.push(id);
+  localStorage.setItem(NOTIFIED_KEY, JSON.stringify(data));
+}
+
+function checkReminders(){
+  if(!('Notification' in window) || Notification.permission !== 'granted') return;
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2,'0');
+  const mm = String(now.getMinutes()).padStart(2,'0');
+  const current = `${hh}:${mm}`;
+  const notified = getNotifiedSet();
+  tasks.forEach(t => {
+    if(t.done || !t.time) return;
+    if(t.time === current && !notified.ids.includes(t.id)){
+      try{
+        new Notification('⏰ ' + t.name, {
+          body: t.endTime ? `Scheduled ${fmtTime(t.time)} – ${fmtTime(t.endTime)}` : `Scheduled at ${fmtTime(t.time)}`,
+          icon: 'icons/icon-192.png'
+        });
+      }catch(e){}
+      markNotified(t.id);
+    }
+  });
+}
 
 function todayStr(){
   const d = new Date();
@@ -302,7 +464,7 @@ function snapshotDay(dateStr, taskList){
   history[dateStr] = {
     total, done,
     pct: total === 0 ? 0 : Math.round((done/total)*100),
-    tasks: taskList.map(t => ({name:t.name, done:t.done, time:t.time||'', endTime:t.endTime||''}))
+    tasks: taskList.map(t => ({name:t.name, done:t.done, time:t.time||'', endTime:t.endTime||'', category:t.category||'', notes:t.notes||''}))
   };
   saveHistory(history);
 }
@@ -361,6 +523,33 @@ function fmtDuration(start, end){
   return `${m}m`;
 }
 
+function getStreak(taskName){
+  const history = loadHistory();
+  let streak = 0;
+  let d = new Date();
+  // Check today first
+  const todayTask = tasks.find(t => t.name === taskName);
+  if(todayTask && todayTask.done){
+    streak = 1;
+    d.setDate(d.getDate() - 1);
+  } else if(todayTask && !todayTask.done){
+    d.setDate(d.getDate() - 1);
+  } else {
+    return 0;
+  }
+  while(true){
+    const dateStr = d.toISOString().slice(0,10);
+    const entry = history[dateStr];
+    if(!entry) break;
+    const tEntry = entry.tasks.find(t => t.name === taskName);
+    if(tEntry && tEntry.done){
+      streak++;
+      d.setDate(d.getDate() - 1);
+    } else break;
+  }
+  return streak;
+}
+
 function render(){
   const today = document.getElementById('todayDate');
   today.textContent = new Date().toLocaleDateString(undefined, {weekday:'long', year:'numeric', month:'long', day:'numeric'});
@@ -373,10 +562,12 @@ function render(){
     const ap = a.pinned ? 0 : 1;
     const bp = b.pinned ? 0 : 1;
     if(ap !== bp) return ap - bp;
-    if(!a.time && !b.time) return 0;
-    if(!a.time) return 1;
-    if(!b.time) return -1;
-    return a.time.localeCompare(b.time);
+    const aTime = a.time || a.endTime;
+    const bTime = b.time || b.endTime;
+    if(!aTime && !bTime) return (a.order||0) - (b.order||0);
+    if(!aTime) return 1;
+    if(!bTime) return -1;
+    return aTime.localeCompare(bTime);
   });
 
   const list = document.getElementById('taskList');
@@ -396,10 +587,18 @@ function render(){
           <div class="check ${t.done ? 'checked':''}" data-id="${t.id}">${t.done ? '✓' : ''}</div>
           <div class="edit-form">
             <input type="text" class="edit-name" value="${escapeAttr(t.name)}" maxlength="80">
+            <select class="edit-category">
+              <option value="" ${!t.category ? 'selected':''}>No category</option>
+              <option value="work" ${t.category==='work'?'selected':''}>🔵 Work</option>
+              <option value="health" ${t.category==='health'?'selected':''}>🟢 Health</option>
+              <option value="personal" ${t.category==='personal'?'selected':''}>🟠 Personal</option>
+              <option value="other" ${t.category==='other'?'selected':''}>⚪ Other</option>
+            </select>
             <div class="edit-times">
               <div class="time-group"><label>Start</label><input type="time" class="edit-start" value="${t.time||''}"></div>
               <div class="time-group"><label>End</label><input type="time" class="edit-end" value="${t.endTime||''}"></div>
             </div>
+            <textarea class="edit-notes" placeholder="Notes (optional)" maxlength="200">${escapeHtml(t.notes||'')}</textarea>
             <div class="edit-actions">
               <button class="edit-save" data-id="${t.id}">Save</button>
               <button class="edit-cancel" data-id="${t.id}">Cancel</button>
@@ -416,12 +615,23 @@ function render(){
       else if(t.time) timeLabel = fmtTime(t.time);
       else if(t.endTime) timeLabel = `until ${fmtTime(t.endTime)}`;
       const dur = fmtDuration(t.time, t.endTime);
+      const catDot = t.category ? `<span class="cat-dot ${CATEGORY_DOT[t.category]}"></span>` : '';
+      const streak = t.pinned ? getStreak(t.name) : 0;
+      const streakBadge = streak >= 2 ? `<span class="streak-badge">🔥 ${streak}d</span>` : '';
+      const noTime = !t.time && !t.endTime;
+      const orderBtns = noTime ? `
+        <div class="order-btns">
+          <button class="order-up" data-id="${t.id}" aria-label="Move up">▲</button>
+          <button class="order-down" data-id="${t.id}" aria-label="Move down">▼</button>
+        </div>` : '';
       div.innerHTML = `
         <div class="check ${t.done ? 'checked':''}" data-id="${t.id}">${t.done ? '✓' : ''}</div>
         <div class="task-body">
-          <div class="task-name">${t.pinned ? '📌 ' : ''}${escapeHtml(t.name)}</div>
+          <div class="task-name">${catDot}${t.pinned ? '📌 ' : ''}${escapeHtml(t.name)}${streakBadge}</div>
           ${timeLabel ? `<div class="task-meta"><span class="task-time ${late ? 'late-tag':''}">⏰ ${timeLabel}${dur ? ' · '+dur : ''}${late ? ' · overdue' : ''}</span></div>` : ''}
+          ${t.notes ? `<div class="task-note">📝 ${escapeHtml(t.notes)}</div>` : ''}
         </div>
+        ${orderBtns}
         <div class="task-actions">
           <button class="icon-btn edit-btn" data-id="${t.id}" aria-label="Edit">✏️</button>
           <button class="icon-btn pin-btn ${t.pinned ? 'pinned':''}" data-id="${t.id}" aria-label="Pin">📌</button>
@@ -458,18 +668,25 @@ function addTask(){
   const input = document.getElementById('taskInput');
   const timeInput = document.getElementById('timeInput');
   const endTimeInput = document.getElementById('endTimeInput');
+  const categorySelect = document.getElementById('categorySelect');
   const name = input.value.trim();
   if(!name) { input.focus(); return; }
+  const maxOrder = tasks.reduce((m,t) => Math.max(m, t.order||0), 0);
   tasks.push({
     id: Date.now().toString(36) + Math.random().toString(36).slice(2,6),
     name: name,
     time: timeInput.value || '',
     endTime: endTimeInput.value || '',
+    category: categorySelect.value || '',
+    notes: '',
+    pinned: false,
+    order: maxOrder + 1,
     done: false
   });
   input.value = '';
   timeInput.value = '';
   endTimeInput.value = '';
+  categorySelect.value = '';
   document.getElementById('durationHint').textContent = '';
   save();
   render();
@@ -498,6 +715,8 @@ document.getElementById('taskList').addEventListener('click', e => {
   const editBtn = e.target.closest('.edit-btn');
   const saveBtn = e.target.closest('.edit-save');
   const cancelBtn = e.target.closest('.edit-cancel');
+  const orderUp = e.target.closest('.order-up');
+  const orderDown = e.target.closest('.order-down');
 
   if(check){
     const id = check.dataset.id;
@@ -531,14 +750,32 @@ document.getElementById('taskList').addEventListener('click', e => {
     const name = row.querySelector('.edit-name').value.trim();
     const start = row.querySelector('.edit-start').value;
     const end = row.querySelector('.edit-end').value;
+    const category = row.querySelector('.edit-category').value;
+    const notes = row.querySelector('.edit-notes').value.trim();
     if(t && name){
       t.name = name;
       t.time = start || '';
       t.endTime = end || '';
+      t.category = category || '';
+      t.notes = notes;
       editingId = null;
       save();
       render();
     }
+  }
+  if(orderUp || orderDown){
+    const id = (orderUp || orderDown).dataset.id;
+    // Only consider untimed tasks for reordering, in current sorted order
+    const untimed = [...tasks].filter(x => !x.time && !x.endTime)
+      .sort((a,b) => (a.order||0) - (b.order||0));
+    const idx = untimed.findIndex(x => x.id === id);
+    const swapIdx = orderUp ? idx - 1 : idx + 1;
+    if(idx === -1 || swapIdx < 0 || swapIdx >= untimed.length) return;
+    const a = untimed[idx], b = untimed[swapIdx];
+    const tmp = a.order || 0;
+    a.order = b.order || 0;
+    b.order = tmp;
+    save(); render();
   }
 });
 
@@ -705,8 +942,52 @@ document.getElementById('resetBtn').addEventListener('click', () => {
   }
 });
 
-// Auto-refresh overdue highlighting every minute
-setInterval(render, 60000);
+// Auto-refresh overdue highlighting every minute, and check reminders
+setInterval(() => { render(); checkReminders(); }, 60000);
+
+// ---------- Backup & Restore ----------
+document.getElementById('backupBtn').addEventListener('click', () => {
+  const backup = {
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    tasks: tasks,
+    history: loadHistory(),
+    theme: localStorage.getItem(THEME_KEY) || 'auto'
+  };
+  const blob = new Blob([JSON.stringify(backup, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `daily-tracker-backup-${todayStr()}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+});
+
+document.getElementById('restoreInput').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const data = JSON.parse(reader.result);
+      if(!data.tasks || !data.history) throw new Error('Invalid backup file');
+      if(!confirm('Restore this backup? This will replace your current tasks and history.')) return;
+      tasks = data.tasks;
+      saveHistory(data.history);
+      if(data.theme){ localStorage.setItem(THEME_KEY, data.theme); applyTheme(); }
+      save();
+      render();
+      if(activeTab === 'reports') renderReports();
+      alert('Backup restored successfully!');
+    }catch(err){
+      alert('Could not restore backup: invalid file.');
+    }
+    e.target.value = '';
+  };
+  reader.readAsText(file);
+});
 
 // PWA install prompt handling
 let deferredPrompt;
@@ -728,7 +1009,10 @@ window.addEventListener('appinstalled', () => {
 });
 
 load();
+applyTheme();
+updateNotifBtn();
 render();
+checkReminders();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
